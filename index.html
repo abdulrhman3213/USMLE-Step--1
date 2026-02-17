@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>USMLE & Surgery Journey</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+        body { font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .task-card.completed { opacity: 0.6; background-color: #f1f5f9 !important; }
+        .task-card.completed h4 { text-decoration: line-through; color: #94a3b8; }
+        .reward-locked { opacity: 0.7; }
+    </style>
+</head>
+<body class="bg-slate-50 pb-40">
+
+    <header class="bg-white border-b sticky top-0 z-30 shadow-sm p-4">
+        <div class="max-w-4xl mx-auto flex justify-between items-center font-bold">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-lg text-xl">🏆</div>
+                <div>
+                    <h1 class="text-xl font-black text-slate-800">رحلة عبد الرحمن</h1>
+                    <div class="flex items-center gap-2 text-xs text-slate-500">
+                        <span>المستوى <span id="lvl-display">1</span></span>
+                        <div class="w-20 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="lvl-progress" class="h-full bg-blue-500 transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <div class="bg-orange-50 text-orange-600 px-3 py-1 rounded-xl text-center border border-orange-100">
+                    <p id="streak-display" class="text-sm font-black">🔥 0 يوم</p>
+                </div>
+                <div class="text-left">
+                    <p id="countdown" class="text-lg font-black text-blue-700">--- يوم</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto p-4 space-y-8">
+
+        <section class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm font-bold">
+            <h2 class="text-lg font-black mb-6 flex items-center gap-2">📊 التقدم العام المستمر</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                <div class="bg-orange-50/50 p-4 rounded-2xl border border-orange-100">
+                    <p class="text-[10px] text-orange-600 mb-1 font-black">UWORLD</p>
+                    <p id="uw-display" class="text-2xl font-black text-orange-700">0</p>
+                </div>
+                <div class="bg-emerald-50/50 p-4 rounded-2xl border border-emerald-100">
+                    <p class="text-[10px] text-emerald-600 mb-1 font-black">BNB PAGES</p>
+                    <p id="bnb-display" class="text-2xl font-black text-emerald-700">0</p>
+                </div>
+                <div class="p-4 rounded-2xl border bg-blue-50 border-blue-100 text-blue-700">
+                    <p class="text-[10px] mb-1 font-black">SURGERY</p>
+                    <p id="surg-prog" class="text-2xl font-black">0%</p>
+                </div>
+                <div class="p-4 rounded-2xl border bg-purple-50 border-purple-100 text-purple-700">
+                    <p class="text-[10px] mb-1 font-black">MEDICINE</p>
+                    <p id="med-prog" class="text-2xl font-black">0%</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-slate-900 text-white p-8 rounded-[40px] shadow-2xl border-b-8 border-blue-600 text-center">
+            <h3 class="text-blue-400 font-black text-xl mb-2 flex justify-center gap-2 items-center">⏱ STUDY TIMER</h3>
+            <div id="stopwatch" class="text-7xl font-mono font-black tracking-tighter mb-8 tabular-nums">0:00:00</div>
+            <div class="flex justify-center gap-4">
+                <button onclick="toggleTimer()" id="timer-btn" class="bg-emerald-500 hover:scale-105 active:scale-95 px-12 py-3 rounded-full font-black text-lg transition-all shadow-lg">بدء المذاكرة</button>
+                <button onclick="resetTimer()" class="bg-slate-800 p-4 rounded-full"><span class="text-xl">🔄</span></button>
+            </div>
+        </section>
+
+        <section>
+            <div class="flex justify-between items-center mb-6 px-2">
+                <h2 class="text-xl font-black flex items-center gap-2 text-slate-800 font-black tracking-tight">📅 المهام اليومية</h2>
+                <button onclick="resetDay()" class="text-xs bg-white border border-slate-200 px-5 py-2 rounded-xl font-black shadow-sm active:scale-90">تصفير اليوم</button>
+            </div>
+            <div id="tasks-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 font-bold">
+                </div>
+        </section>
+
+        <section class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm font-bold">
+            <h3 class="text-lg font-black mb-6 flex items-center gap-2">⭐ نظام المكافآت المستحقة</h3>
+            <div id="rewards-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border reward-locked">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-white rounded-xl shadow-sm text-xl">☕</div>
+                        <div><p class="text-sm font-black">استراحة قهوة</p><p class="text-[10px] text-slate-500">التكلفة: 100 XP</p></div>
+                    </div>
+                    <button class="text-[10px] px-3 py-1 bg-white border rounded-lg text-slate-300 font-black">فتح القفل</button>
+                </div>
+                <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border reward-locked">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-white rounded-xl shadow-sm text-xl">📺</div>
+                        <div><p class="text-sm font-black">حلقة مسلسل</p><p class="text-[10px] text-slate-500">التكلفة: 500 XP</p></div>
+                    </div>
+                    <button class="text-[10px] px-3 py-1 bg-white border rounded-lg text-slate-300 font-black">فتح القفل</button>
+                </div>
+                <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border reward-locked">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-white rounded-xl shadow-sm text-xl">🎮</div>
+                        <div><p class="text-sm font-black">ساعة ألعاب</p><p class="text-[10px] text-slate-500">التكلفة: 800 XP</p></div>
+                    </div>
+                    <button class="text-[10px] px-3 py-1 bg-white border rounded-lg text-slate-300 font-black">فتح القفل</button>
+                </div>
+                <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border reward-locked">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-white rounded-xl shadow-sm text-xl">🍦</div>
+                        <div><p class="text-sm font-black">وجبة عشاء فاخرة</p><p class="text-[10px] text-slate-500">التكلفة: Level 3</p></div>
+                    </div>
+                    <button class="text-[10px] px-3 py-1 bg-white border rounded-lg text-slate-300 font-black">فتح القفل</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="fixed bottom-6 left-0 right-0 flex justify-center px-4 z-40 pointer-events-none">
+        <div class="bg-white/95 backdrop-blur border shadow-2xl px-10 py-4 rounded-full flex gap-12 pointer-events-auto font-black text-center border-slate-200">
+            <div><p class="text-[9px] text-slate-400 uppercase">تم اليوم</p><p id="footer-count" class="text-emerald-600 text-lg font-black">0/12</p></div>
+            <div class="w-px h-8 bg-slate-100"></div>
+            <div><p class="text-[9px] text-slate-400 uppercase">UWORLD</p><p id="footer-uw" class="text-orange-600 text-lg font-black">0</p></div>
+            <div class="w-px h-8 bg-slate-100"></div>
+            <div><p class="text-[9px] text-slate-400 uppercase">XP</p><p id="footer-xp" class="text-blue-600 text-lg font-black">0</p></div>
+        </div>
+    </footer>
+
+    <script>
+        // --- الأساسيات وحفظ البيانات ---
+        let stats = JSON.parse(localStorage.getItem('usmle_final_stats_v4')) || { xp: 0, uw: 0, bnb: 0, streak: 0 };
+        let tasks = JSON.parse(localStorage.getItem('usmle_final_tasks_v4')) || [
+            { id: 1, cat: 'USMLE', title: 'USMLE Base Block 1', goal: '6 صفحات', xp: 80, done: false },
+            { id: 2, cat: 'USMLE', title: 'USMLE Base Block 2', goal: '6 صفحات', xp: 80, done: false },
+            { id: 3, cat: 'USMLE', title: 'مراجعة USMLE أمس', goal: '40 دقيقة', xp: 40, done: false },
+            { id: 4, cat: 'Clinical', title: 'Clinical Block 1', goal: 'نظري', xp: 80, done: false },
+            { id: 5, cat: 'Clinical', title: 'Clinical Block 2', goal: 'عملي', xp: 80, done: false },
+            { id: 6, cat: 'Clinical', title: 'مراجعة الكلينيكال', goal: '40 دقيقة', xp: 40, done: false },
+            { id: 7, cat: 'Review', title: 'ANKI (Prev Blocks)', goal: '60 دقيقة', xp: 60, done: false },
+            { id: 8, cat: 'Review', title: 'Clinical Daily ANKI', goal: '30 دقيقة', xp: 30, done: false },
+            { id: 9, cat: 'UWorld', title: 'UW Block 1 (7 Qs)', goal: '7 أسئلة', xp: 50, done: false },
+            { id: 10, cat: 'UWorld', title: 'UW Block 2 (7 Qs)', goal: '7 أسئلة', xp: 50, done: false },
+            { id: 11, cat: 'UWorld', title: 'UW Block 3 (7 Qs)', goal: '7 أسئلة', xp: 50, done: false },
+            { id: 12, cat: 'UWorld', title: 'UW Block 4 (Random)', goal: 'عشوائي', xp: 50, done: false }
+        ];
+
+        const targetDate = new Date('2026-09-15');
+        const startDate = new Date('2026-02-18');
+
+        function updateUI() {
+            const now = new Date();
+            // العد التنازلي
+            const diff = Math.max(0, Math.ceil((targetDate - now) / 86400000));
+            document.getElementById('countdown').innerText = diff + " يوم متبقي";
+            
+            // مستويات الكلينيكال
+            const dayDiff = Math.floor((now - startDate) / 86400000);
+            const modDays = 63;
+            let surg = 0, med = 0;
+            if(dayDiff >= 0) {
+                if(dayDiff < modDays) surg = Math.min(100, Math.round((dayDiff/modDays)*100));
+                else { surg = 100; med = Math.min(100, Math.round(((dayDiff-modDays)/modDays)*100)); }
+            }
+            document.getElementById('surg-prog').innerText = surg + "%";
+            document.getElementById('med-prog').innerText = med + "%";
+            
+            // الإحصائيات
+            document.getElementById('uw-display').innerText = stats.uw;
+            document.getElementById('bnb-display').innerText = stats.bnb;
+            document.getElementById('streak-display').innerText = "🔥 " + stats.streak + " يوم";
+            const currentLevel = Math.floor(stats.xp / 1000) + 1;
+            document.getElementById('lvl-display').innerText = currentLevel;
+            document.getElementById('lvl-progress').style.width = (stats.xp % 1000) / 10 + "%";
+            
+            // Footer
+            document.getElementById('footer-count').innerText = tasks.filter(t => t.done).length + "/12";
+            document.getElementById('footer-uw').innerText = stats.uw;
+            document.getElementById('footer-xp').innerText = stats.xp;
+
+            localStorage.setItem('usmle_final_stats_v4', JSON.stringify(stats));
+            localStorage.setItem('usmle_final_tasks_v4', JSON.stringify(tasks));
+            renderTasks();
+            updateRewards(currentLevel);
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('tasks-container');
+            container.innerHTML = '';
+            tasks.forEach(task => {
+                const div = document.createElement('div');
+                div.className = `task-card flex items-center gap-4 p-5 rounded-3xl border transition-all cursor-pointer bg-white ${task.done ? 'completed' : 'hover:border-blue-300 shadow-sm border-slate-100'}`;
+                div.onclick = () => toggleTask(task.id);
+                div.innerHTML = `
+                    <div class="w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all ${task.done ? 'bg-emerald-500 border-emerald-500 text-white shadow-lg' : 'border-slate-200'}">
+                        ${task.done ? '✓' : ''}
+                    </div>
+                    <div class="flex-1">
+                        <span class="text-[9px] font-black uppercase tracking-widest text-blue-500 bg-blue-50 px-2 py-0.5 rounded">${task.cat}</span>
+                        <h4 class="font-black text-sm mt-1">${task.title}</h4>
+                        <p class="text-[10px] text-slate-500 font-bold">${task.goal}</p>
+                    </div>
+                    <div class="text-[10px] font-black text-slate-300">+${task.xp} XP</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function updateRewards(level) {
+            const rewardBtns = document.querySelectorAll('#rewards-container button');
+            const costs = [100, 500, 800, 3000]; // 3000 is for level 3 (1000 per level)
+            rewardBtns.forEach((btn, i) => {
+                if (stats.xp >= costs[i]) {
+                    btn.innerText = "جاهزة";
+                    btn.classList.remove('text-slate-300');
+                    btn.classList.add('text-emerald-600', 'border-emerald-200');
+                    btn.parentElement.classList.remove('reward-locked');
+                }
+            });
+        }
+
+        function toggleTask(id) {
+            const task = tasks.find(t => t.id === id);
+            task.done = !task.done;
+            if(task.done) {
+                stats.xp += task.xp;
+                if(task.cat === 'UWorld') stats.uw += 7;
+                if(task.cat === 'USMLE' && task.id <= 2) stats.bnb += 6;
+            } else {
+                stats.xp -= task.xp;
+                if(task.cat === 'UWorld') stats.uw -= 7;
+                if(task.cat === 'USMLE' && task.id <= 2) stats.bnb -= 6;
+            }
+            updateUI();
+        }
+
+        function resetDay() {
+            tasks.forEach(t => t.done = false);
+            stats.streak++;
+            updateUI();
+        }
+
+        // --- ساعة الإيقاف ---
+        let timer = 0, interval = null;
+        function toggleTimer() {
+            const btn = document.getElementById('timer-btn');
+            if(interval) {
+                clearInterval(interval);
+                interval = null;
+                btn.innerText = 'بدء المذاكرة';
+                btn.className = "bg-emerald-500 hover:scale-105 active:scale-95 px-12 py-3 rounded-full font-black text-lg transition-all shadow-lg";
+            } else {
+                interval = setInterval(() => {
+                    timer++;
+                    const h = Math.floor(timer/3600);
+                    const m = Math.floor((timer%3600)/60).toString().padStart(2, '0');
+                    const s = (timer%60).toString().padStart(2, '0');
+                    document.getElementById('stopwatch').innerText = `${h}:${m}:${s}`;
+                }, 1000);
+                btn.innerText = 'إيقاف مؤقت';
+                btn.className = "bg-amber-500 hover:scale-105 active:scale-95 px-12 py-3 rounded-full font-black text-lg transition-all shadow-lg";
+            }
+        }
+        function resetTimer() {
+            timer = 0;
+            document.getElementById('stopwatch').innerText = '0:00:00';
+            if(interval) toggleTimer();
+        }
+
+        updateUI();
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js');
+        }
+    </script>
+</body>
+</html>
